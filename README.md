@@ -32,6 +32,8 @@ Change these passwords (or delete the demo users) before using it for real work.
 
 **Online for free (Vercel + Neon Postgres):** follow [docs/DEPLOY-VERCEL.md](docs/DEPLOY-VERCEL.md).
 
+**Time-sheet history:** the ESP time sheet for October and November 2026 is imported as completed tasks on the next deploy. See [docs/TIMESHEET-IMPORT.md](docs/TIMESHEET-IMPORT.md).
+
 **Office network (LAN):** to let everyone on your network use FixFlow from one PC, follow [docs/LAN-SETUP.md](docs/LAN-SETUP.md). It covers the firewall, a fixed address, starting automatically, updates and backups.
 
 ## What each role can do

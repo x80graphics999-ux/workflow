@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { PastTaskForm } from '../components/PastTaskForm';
 import { TaskForm } from '../components/TaskForm';
 import { TaskTable } from '../components/TaskTable';
 import { Button, Card, cx, Icon, Loading, PageHeader } from '../components/ui';
 import { query, useApi } from '../lib/api';
 import { useMe } from '../lib/auth';
 import { STATUS_LABEL } from '../lib/format';
-import { isStaffRole, type Client, type TaskStatus, type TaskSummary, type User } from '../lib/types';
+import { isManagerRole, isStaffRole, type Client, type TaskStatus, type TaskSummary, type User } from '../lib/types';
 
 const TABS: (TaskStatus | '')[] = ['', 'NEW', 'IN_PROGRESS', 'BLOCKED', 'COMPLETED'];
 
@@ -17,7 +18,10 @@ export function TasksPage() {
     const [creating, setCreating] = useState(false);
     const [search, setSearch] = useState(params.get('q') ?? '');
 
+    const [recordingPast, setRecordingPast] = useState(false);
+
     const isEmployee = isStaffRole(me.role);
+    const canRecordPast = me.role === 'ADMIN' || isManagerRole(me.role);
     const status = params.get('status') ?? '';
     const assigneeId = params.get('assigneeId') ?? '';
     const clientId = params.get('clientId') ?? '';
@@ -43,9 +47,16 @@ export function TasksPage() {
                 subtitle={isEmployee ? 'Everything assigned to you' : 'Tasks you assigned and tasks of people you oversee'}
                 actions={
                     !isEmployee && (
-                        <Button onClick={() => setCreating(true)}>
-                            <Icon name="plus" /> Assign task
-                        </Button>
+                        <div className="flex gap-2">
+                            {canRecordPast && (
+                                <Button variant="secondary" onClick={() => setRecordingPast(true)}>
+                                    <Icon name="history" /> Add past work
+                                </Button>
+                            )}
+                            <Button onClick={() => setCreating(true)}>
+                                <Icon name="plus" /> Assign task
+                            </Button>
+                        </div>
                     )
                 }
             />
@@ -104,6 +115,16 @@ export function TasksPage() {
                     onClose={() => setCreating(false)}
                     onSaved={(id) => {
                         setCreating(false);
+                        reload();
+                        navigate(`/tasks/${id}`);
+                    }}
+                />
+            )}
+            {recordingPast && (
+                <PastTaskForm
+                    onClose={() => setRecordingPast(false)}
+                    onSaved={(id) => {
+                        setRecordingPast(false);
                         reload();
                         navigate(`/tasks/${id}`);
                     }}

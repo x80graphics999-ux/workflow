@@ -12,7 +12,8 @@
     "setup": "prisma db push && tsx prisma/seed.ts",
     "db:generate": "prisma generate",
     "start:deploy": "prisma db push --skip-generate && tsx prisma/seed.ts && tsx src/index.ts",
-    "vercel-build": "node prisma/postgres-schema.mjs && prisma generate --schema prisma/postgres/schema.prisma && prisma db push --skip-generate --schema prisma/postgres/schema.prisma && tsx prisma/seed.ts"
+    "vercel-build": "node prisma/postgres-schema.mjs && prisma generate --schema prisma/postgres/schema.prisma && prisma db push --skip-generate --schema prisma/postgres/schema.prisma && tsx prisma/seed.ts && (tsx prisma/import-timesheet.ts || echo 'Time-sheet import failed (see above); the app still deploys.')",
+    "import:timesheet": "tsx prisma/import-timesheet.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
